@@ -1,104 +1,285 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Nagpur Civic Reporter — Report. Map. Fix.</title>
-<meta name="description" content="Snap a photo of a civic issue in Nagpur — pothole, garbage, broken streetlight — classify it with AI, pin it on a map, and generate a ready-to-send complaint." />
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nagpur Civic Reporter — Report. Map. Fix.</title>
+  <meta name="description" content="Snap a photo of a civic issue in Nagpur — pothole, garbage, broken streetlight — classify it with AI, pin it on a map, upvote issues, and generate a ready-to-send complaint." />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 <header class="hero">
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="mode-pill" id="mode-pill" data-i18n="modeLocal">Local Demo Mode</span>
+      <button type="button" class="mini-btn" id="backend-btn" data-i18n="backendBtn">⚙️ Backend</button>
+    </div>
+    <div class="topbar-right">
+      <div class="lang-switch" role="group" data-i18n-aria="langLabel" aria-label="Language">
+        <button type="button" class="lang-btn active" data-lang-btn="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-lang-btn="hi" aria-pressed="false">हिं</button>
+        <button type="button" class="lang-btn" data-lang-btn="mr" aria-pressed="false">मर</button>
+      </div>
+      <div class="auth-bar" id="auth-bar">
+        <button type="button" class="mini-btn accent" id="open-auth-btn" data-i18n="signInBtn">👤 Sign in</button>
+      </div>
+    </div>
+  </div>
+
   <div class="hero-inner">
-    <div class="badge">📍 Nagpur, Maharashtra</div>
-    <h1>Nagpur Civic Reporter</h1>
-    <p class="tagline">Snap it. Map it. Get it fixed.</p>
-    <p class="sub">Report potholes, garbage piles, broken streetlights and more — with AI classification, a live issue map, and a ready-to-send complaint for the authorities.</p>
+    <div class="badge" data-i18n="badge">📍 Nagpur, Maharashtra</div>
+    <h1 data-i18n="heroTitle">Nagpur Civic Reporter</h1>
+    <p class="tagline" data-i18n="tagline">Snap it. Map it. Get it fixed.</p>
+    <p class="sub" data-i18n="subtitle">Report potholes, garbage piles, broken streetlights and more — with AI classification, community upvoting, before/after resolution proof, and a ready-to-send complaint.</p>
     <div class="stats" id="stats"></div>
   </div>
 </header>
 
 <main class="layout">
-  <section class="card" id="report-card">
-    <h2>📸 Report an issue</h2>
+  <section class="card" id="report-card" aria-labelledby="report-form-title">
+    <h2 id="report-form-title" data-i18n="formTitle">📸 Report an issue</h2>
 
-    <label class="drop" id="drop">
-      <input type="file" id="photo" accept="image/*" capture="environment" hidden />
-      <img id="preview" alt="" hidden />
-      <span id="drop-text">Tap to take / upload a photo<br /><small>or drag &amp; drop an image here</small></span>
-    </label>
+    <form id="report-form" novalidate>
+      <div class="drop-wrap">
+        <label class="drop" id="drop" for="photo">
+          <input type="file" id="photo" name="photo" accept="image/*" capture="environment" hidden />
+          <img id="preview" alt="Selected issue preview" hidden />
+          <span id="drop-text">
+            <span data-i18n="dropPrompt">Tap to take / upload a photo</span><br />
+            <small data-i18n="dropSub">or drag &amp; drop an image here</small>
+          </span>
+        </label>
+        <button type="button" class="link remove-photo" id="remove-photo-btn" hidden data-i18n="removePhoto">Remove photo</button>
+      </div>
 
-    <div class="row">
-      <button class="btn secondary" id="ai-btn" disabled>🤖 Classify with AI</button>
-      <button class="btn secondary" id="loc-btn">📍 Use my location</button>
-    </div>
-    <p class="hint" id="ai-hint">AI classification uses your own Gemini API key, stored only in your browser.
-      <button class="link" id="key-btn" type="button">Add key</button></p>
-    <p class="hint" id="loc-text">Location: Nagpur (default) — tap “Use my location” or click the map to pin the exact spot.</p>
+      <div class="row">
+        <button type="button" class="btn secondary" id="ai-btn" disabled data-i18n="aiBtn">🤖 Classify with AI</button>
+        <button type="button" class="btn secondary" id="loc-btn" data-i18n="locBtn">📍 Use my location</button>
+      </div>
+      <p class="hint" id="ai-hint">
+        <span data-i18n="aiHintPrefix">AI classification uses your own Gemini API key, stored only in your browser.</span>
+        <button class="link" id="key-btn" type="button" data-i18n="addKeyBtn">Add key</button>
+      </p>
+      <p class="hint" id="loc-text" data-i18n="locDefault">Location: Nagpur (default) — tap “Use my location” or click the map to pin the exact spot.</p>
 
-    <label>Issue type
-      <select id="type">
-        <option value="Pothole">🕳️ Pothole</option>
-        <option value="Garbage">🗑️ Garbage / waste dumping</option>
-        <option value="Streetlight">💡 Broken streetlight</option>
-        <option value="Water">💧 Water leakage / waterlogging</option>
-        <option value="Road">🚧 Damaged road / footpath</option>
-        <option value="Drainage">🌊 Blocked drain / sewage</option>
-        <option value="Traffic">🚦 Traffic signal / sign issue</option>
-        <option value="Other">📌 Other</option>
-      </select>
-    </label>
+      <div class="field">
+        <label for="type" data-i18n="issueTypeLabel">Issue type</label>
+        <select id="type" name="type">
+          <option value="Pothole" data-icon="🕳️">🕳️ Pothole</option>
+          <option value="Garbage" data-icon="🗑️">🗑️ Garbage / waste dumping</option>
+          <option value="Streetlight" data-icon="💡">💡 Broken streetlight</option>
+          <option value="Water" data-icon="💧">💧 Water leakage / waterlogging</option>
+          <option value="Road" data-icon="🚧">🚧 Damaged road / footpath</option>
+          <option value="Drainage" data-icon="🌊">🌊 Blocked drain / sewage</option>
+          <option value="Traffic" data-icon="🚦">🚦 Traffic signal / sign issue</option>
+          <option value="Other" data-icon="📌">📌 Other</option>
+        </select>
+      </div>
 
-    <label>Area / landmark
-      <input id="area" type="text" placeholder="e.g. Near Futala Lake, Dharampeth" />
-    </label>
+      <div class="field">
+        <label for="area"><span data-i18n="areaLabel">Area / landmark</span> <span aria-hidden="true">*</span></label>
+        <input id="area" name="area" type="text" required data-error="area-error" data-i18n-placeholder="areaPlaceholder" placeholder="e.g. Near Futala Lake, Dharampeth" />
+        <div id="area-error" class="error-msg" data-i18n="areaError">Please enter the area or landmark.</div>
+      </div>
 
-    <label>Severity: <strong id="sev-label">Medium</strong>
-      <input id="severity" type="range" min="1" max="5" value="3" />
-    </label>
+      <div class="field">
+        <label for="severity"><span data-i18n="severityLabel">Severity:</span> <strong id="sev-label">Medium</strong></label>
+        <input id="severity" name="severity" type="range" min="1" max="5" value="3" />
+      </div>
 
-    <label>Description
-      <textarea id="desc" rows="3" placeholder="What is the problem? Since when? Any danger to people?"></textarea>
-    </label>
+      <div class="field">
+        <label for="desc"><span data-i18n="descLabel">Description</span> <span aria-hidden="true">*</span></label>
+        <textarea id="desc" name="desc" rows="3" required data-error="desc-error" data-i18n-placeholder="descPlaceholder" placeholder="What is the problem? Since when? Any danger to people?"></textarea>
+        <div id="desc-error" class="error-msg" data-i18n="descError">Please enter a short description of the issue.</div>
+      </div>
 
-    <label>Your name (optional)
-      <input id="name" type="text" placeholder="e.g. Amritanshu" />
-    </label>
+      <div class="field">
+        <label for="name" data-i18n="nameLabel">Your name (optional)</label>
+        <input id="name" name="name" type="text" autocomplete="name" data-i18n-placeholder="namePlaceholder" placeholder="e.g. Amritanshu" />
+      </div>
 
-    <button class="btn primary" id="submit">Submit report</button>
-    <p class="hint">Reports are saved in your browser (localStorage) for this MVP.</p>
+      <button type="submit" class="btn primary" id="submit" data-i18n="submitBtn">Submit report</button>
+      <p class="hint" id="storage-hint" data-i18n="storageHintLocal">Local Demo Mode: reports stay in your browser. Connect Supabase in Backend settings for shared public reports.</p>
+    </form>
   </section>
 
   <section class="right">
     <div class="card">
-      <h2>🗺️ Issue map</h2>
+      <h2 data-i18n="mapTitle">🗺️ Issue map</h2>
       <div id="map"></div>
       <div class="filters" id="filters"></div>
     </div>
 
     <div class="card">
-      <h2>🧾 Reports <span class="count" id="report-count"></span></h2>
+      <div class="feed-header">
+        <h2><span data-i18n="reportsTitle">🧾 Reports</span> <span class="count" id="report-count"></span></h2>
+        <div class="feed-controls">
+          <select id="status-filter" aria-label="Status filter">
+            <option value="All" data-i18n="statusAll">All statuses</option>
+            <option value="Open" data-i18n="statusOpen">Open</option>
+            <option value="Resolved" data-i18n="statusResolved">Resolved</option>
+          </select>
+          <select id="sort-by" aria-label="Sort reports">
+            <option value="newest" data-i18n="sortNewest">Newest</option>
+            <option value="upvotes" data-i18n="sortUpvotes">Most upvoted</option>
+            <option value="severity" data-i18n="sortSeverity">Highest severity</option>
+          </select>
+          <button type="button" class="mini-btn" id="refresh-btn" data-i18n="refreshBtn">↻ Refresh</button>
+        </div>
+      </div>
       <div id="reports"></div>
     </div>
   </section>
 </main>
 
-<div class="modal" id="complaint-modal" hidden>
+<!-- Complaint Modal -->
+<dialog id="complaint-modal" closedby="any" aria-labelledby="complaint-modal-title">
   <div class="modal-box">
-    <h3>📨 Ready-to-send complaint</h3>
-    <textarea id="complaint-text" rows="14" readonly></textarea>
+    <h1 class="dialog-title" id="complaint-modal-title" data-i18n="complaintTitle">📨 Ready-to-send complaint</h1>
+    <textarea id="complaint-text" rows="14" readonly aria-label="Generated complaint text"></textarea>
     <div class="row">
-      <button class="btn primary" id="copy-btn">Copy complaint</button>
-      <button class="btn secondary" id="close-modal">Close</button>
+      <button type="button" class="btn primary modal-btn" id="copy-btn" data-i18n="copyComplaint">Copy complaint</button>
+      <button type="button" class="btn secondary modal-btn" id="close-modal" data-i18n="closeBtn">Close</button>
     </div>
-    <p class="hint">Send it via the NMC grievance portal / MyGov / your ward office, or paste it into an email or tweet tagging the authorities.</p>
+    <p class="hint" data-i18n="complaintHint">Send it via the NMC grievance portal / MyGov / your ward office, or paste it into an email or tweet tagging the authorities.</p>
   </div>
-</div>
+</dialog>
 
-<footer>Built by Amritanshu · Nagpur Civic Reporter (MVP) · Data stays in your browser</footer>
+<!-- Auth Modal (Supabase Email/Password or Local Demo Name) -->
+<dialog id="auth-modal" closedby="any" aria-labelledby="auth-modal-title">
+  <div class="modal-box">
+    <h1 class="dialog-title" id="auth-modal-title" data-i18n="authTitleSignIn">👤 Sign in to Civic Reporter</h1>
+
+    <div id="auth-supabase-panel" hidden>
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" id="tab-signin" role="tab" aria-selected="true" data-i18n="authTabSignIn">Sign in</button>
+        <button type="button" class="tab-btn" id="tab-signup" role="tab" aria-selected="false" data-i18n="authTabSignUp">Create account</button>
+      </div>
+      <form id="auth-form" novalidate>
+        <div class="field" id="auth-name-wrap" hidden>
+          <label for="auth-name" data-i18n="authDisplayNameLabel">Display name</label>
+          <input id="auth-name" name="displayName" type="text" autocomplete="name" data-i18n-placeholder="authDisplayNamePlaceholder" placeholder="e.g. Amritanshu" />
+        </div>
+        <div class="field">
+          <label for="auth-email" data-i18n="authEmailLabel">Email address</label>
+          <input id="auth-email" name="email" type="email" autocomplete="email" required data-i18n-placeholder="authEmailPlaceholder" placeholder="you@example.com" autofocus />
+        </div>
+        <div class="field">
+          <label for="auth-password" data-i18n="authPasswordLabel">Password</label>
+          <span class="hint" id="auth-pwd-hint" data-i18n="authPasswordHint">At least 6 characters.</span>
+          <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="6" required aria-describedby="auth-pwd-hint" />
+        </div>
+        <p class="auth-feedback" id="auth-feedback" role="status"></p>
+        <div class="row">
+          <button type="submit" class="btn primary modal-btn" id="auth-submit-btn" data-i18n="authSubmitSignIn">Sign in</button>
+          <button type="button" class="btn secondary modal-btn" id="close-auth-modal" data-i18n="cancelBtn">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <div id="auth-local-panel">
+      <p class="hint" data-i18n="authLocalNote">You are in Local Demo Mode. Enter a display name to personalize your reports and upvotes locally, or connect Supabase for real shared accounts.</p>
+      <form id="local-auth-form">
+        <div class="field">
+          <label for="local-display-name" data-i18n="authDisplayNameLabel">Display name</label>
+          <input id="local-display-name" name="localName" type="text" autocomplete="name" required data-i18n-placeholder="authDisplayNamePlaceholder" placeholder="e.g. Amritanshu" />
+        </div>
+        <div class="row">
+          <button type="submit" class="btn primary modal-btn" data-i18n="authContinueLocal">Continue in Demo Mode</button>
+          <button type="button" class="btn secondary modal-btn" id="close-local-auth-modal" data-i18n="cancelBtn">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</dialog>
+
+<!-- Resolve Issue (Before / After Photo) Modal -->
+<dialog id="resolve-modal" closedby="any" aria-labelledby="resolve-modal-title">
+  <div class="modal-box">
+    <h1 class="dialog-title" id="resolve-modal-title" data-i18n="resolveTitle">✅ Mark Issue Resolved</h1>
+    <p class="hint" data-i18n="resolveIntro">Optionally attach an “After” photo and resolution note to show verified proof of the fix.</p>
+    <form id="resolve-form">
+      <label class="drop small-drop" id="after-drop" for="after-photo">
+        <input type="file" id="after-photo" name="afterPhoto" accept="image/*" capture="environment" hidden />
+        <img id="after-preview" alt="After resolution preview" hidden />
+        <span id="after-drop-text" data-i18n="afterPhotoPrompt">Tap to add an “After” photo (optional)</span>
+      </label>
+      <div class="field">
+        <label for="resolution-note" data-i18n="resolveNoteLabel">Resolution note (optional)</label>
+        <textarea id="resolution-note" name="resolutionNote" rows="2" data-i18n-placeholder="resolveNotePlaceholder" placeholder="e.g. Pothole filled and resurfaced by NMC squad"></textarea>
+      </div>
+      <div class="row">
+        <button type="submit" class="btn primary modal-btn" id="resolve-confirm-btn" data-i18n="resolveConfirmBtn">Save as Resolved</button>
+        <button type="button" class="btn secondary modal-btn" id="close-resolve-modal" data-i18n="cancelBtn">Cancel</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- Backend (Supabase) Settings Modal -->
+<dialog id="backend-modal" closedby="any" aria-labelledby="backend-modal-title">
+  <div class="modal-box">
+    <h1 class="dialog-title" id="backend-modal-title" data-i18n="backendTitle">⚙️ Shared Backend (Supabase)</h1>
+    <p class="hint" data-i18n="backendIntro">Connect a free Supabase project to enable shared public reports, citizen accounts, upvoting, and cloud photo storage. Leave blank to keep using Local Demo Mode.</p>
+    <form id="backend-form">
+      <div class="field">
+        <label for="sb-url" data-i18n="supabaseUrlLabel">Supabase Project URL</label>
+        <input id="sb-url" name="supabaseUrl" type="url" placeholder="https://your-project.supabase.co" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="sb-key" data-i18n="supabaseKeyLabel">Supabase Anon / Public Key</label>
+        <input id="sb-key" name="supabaseKey" type="text" placeholder="eyJhbGciOi..." autocomplete="off" />
+      </div>
+      <p class="hint" data-i18n="backendSchemaTip">Run supabase/schema.sql in your Supabase SQL Editor first to create tables, RLS policies, and the report-photos bucket.</p>
+      <div class="row">
+        <button type="submit" class="btn primary modal-btn" data-i18n="saveBackendBtn">Save &amp; Connect</button>
+        <button type="button" class="btn secondary modal-btn" id="clear-backend-btn" data-i18n="clearBackendBtn">Use Local Demo Mode</button>
+        <button type="button" class="btn secondary modal-btn" id="close-backend-modal" data-i18n="closeBtn">Close</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- Gemini API Key Modal -->
+<dialog id="gemini-modal" closedby="any" aria-labelledby="gemini-modal-title">
+  <div class="modal-box">
+    <h1 class="dialog-title" id="gemini-modal-title" data-i18n="geminiTitle">🤖 Gemini API Key (Optional)</h1>
+    <p class="hint" data-i18n="geminiIntro">Paste your free Gemini API key from ai.google.dev. It stays only in your browser's localStorage.</p>
+    <form id="gemini-form">
+      <div class="field">
+        <label for="gemini-key-input" data-i18n="geminiKeyLabel">Gemini API Key</label>
+        <input id="gemini-key-input" name="geminiKey" type="password" autocomplete="off" placeholder="AIza..." />
+      </div>
+      <div class="row">
+        <button type="submit" class="btn primary modal-btn" data-i18n="saveKeyBtn">Save key</button>
+        <button type="button" class="btn secondary modal-btn" id="remove-gemini-key-btn" data-i18n="removeKeyBtn">Remove key</button>
+        <button type="button" class="btn secondary modal-btn" id="close-gemini-modal" data-i18n="closeBtn">Close</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<!-- Photo Lightbox Modal -->
+<dialog id="lightbox-modal" closedby="any" aria-labelledby="lightbox-title">
+  <div class="modal-box lightbox-box">
+    <h1 class="dialog-title" id="lightbox-title" data-i18n="lightboxTitle">🔍 Issue Photo Preview</h1>
+    <div id="lightbox-body"></div>
+    <div class="row">
+      <button type="button" class="btn secondary modal-btn" id="close-lightbox-modal" data-i18n="closeBtn">Close</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<footer data-i18n="footerText">Built by Amritanshu · Nagpur Civic Reporter · Open Source Civic Tech</footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="i18n.js"></script>
+<script src="backend.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
