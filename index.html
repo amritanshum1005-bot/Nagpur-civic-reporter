@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nagpur Civic Reporter — Report. Map. Fix.</title>
+<meta name="description" content="Snap a photo of a civic issue in Nagpur — pothole, garbage, broken streetlight — classify it with AI, pin it on a map, and generate a ready-to-send complaint." />
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="badge">📍 Nagpur, Maharashtra</div>
+    <h1>Nagpur Civic Reporter</h1>
+    <p class="tagline">Snap it. Map it. Get it fixed.</p>
+    <p class="sub">Report potholes, garbage piles, broken streetlights and more — with AI classification, a live issue map, and a ready-to-send complaint for the authorities.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="card" id="report-card">
+    <h2>📸 Report an issue</h2>
+
+    <label class="drop" id="drop">
+      <input type="file" id="photo" accept="image/*" capture="environment" hidden />
+      <img id="preview" alt="" hidden />
+      <span id="drop-text">Tap to take / upload a photo<br /><small>or drag &amp; drop an image here</small></span>
+    </label>
+
+    <div class="row">
+      <button class="btn secondary" id="ai-btn" disabled>🤖 Classify with AI</button>
+      <button class="btn secondary" id="loc-btn">📍 Use my location</button>
+    </div>
+    <p class="hint" id="ai-hint">AI classification uses your own Gemini API key, stored only in your browser.
+      <button class="link" id="key-btn" type="button">Add key</button></p>
+    <p class="hint" id="loc-text">Location: Nagpur (default) — tap “Use my location” or click the map to pin the exact spot.</p>
+
+    <label>Issue type
+      <select id="type">
+        <option value="Pothole">🕳️ Pothole</option>
+        <option value="Garbage">🗑️ Garbage / waste dumping</option>
+        <option value="Streetlight">💡 Broken streetlight</option>
+        <option value="Water">💧 Water leakage / waterlogging</option>
+        <option value="Road">🚧 Damaged road / footpath</option>
+        <option value="Drainage">🌊 Blocked drain / sewage</option>
+        <option value="Traffic">🚦 Traffic signal / sign issue</option>
+        <option value="Other">📌 Other</option>
+      </select>
+    </label>
+
+    <label>Area / landmark
+      <input id="area" type="text" placeholder="e.g. Near Futala Lake, Dharampeth" />
+    </label>
+
+    <label>Severity: <strong id="sev-label">Medium</strong>
+      <input id="severity" type="range" min="1" max="5" value="3" />
+    </label>
+
+    <label>Description
+      <textarea id="desc" rows="3" placeholder="What is the problem? Since when? Any danger to people?"></textarea>
+    </label>
+
+    <label>Your name (optional)
+      <input id="name" type="text" placeholder="e.g. Amritanshu" />
+    </label>
+
+    <button class="btn primary" id="submit">Submit report</button>
+    <p class="hint">Reports are saved in your browser (localStorage) for this MVP.</p>
+  </section>
+
+  <section class="right">
+    <div class="card">
+      <h2>🗺️ Issue map</h2>
+      <div id="map"></div>
+      <div class="filters" id="filters"></div>
+    </div>
+
+    <div class="card">
+      <h2>🧾 Reports <span class="count" id="report-count"></span></h2>
+      <div id="reports"></div>
+    </div>
+  </section>
+</main>
+
+<div class="modal" id="complaint-modal" hidden>
+  <div class="modal-box">
+    <h3>📨 Ready-to-send complaint</h3>
+    <textarea id="complaint-text" rows="14" readonly></textarea>
+    <div class="row">
+      <button class="btn primary" id="copy-btn">Copy complaint</button>
+      <button class="btn secondary" id="close-modal">Close</button>
+    </div>
+    <p class="hint">Send it via the NMC grievance portal / MyGov / your ward office, or paste it into an email or tweet tagging the authorities.</p>
+  </div>
+</div>
+
+<footer>Built by Amritanshu · Nagpur Civic Reporter (MVP) · Data stays in your browser</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
