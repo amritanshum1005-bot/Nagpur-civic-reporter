@@ -28,10 +28,10 @@ A web app for reporting civic issues in Nagpur — potholes, garbage piles, brok
 ```bash
 git clone https://github.com/amritanshum1005-bot/nagpur-civic-reporter.git
 cd nagpur-civic-reporter
-# any static server works, e.g.:
-npx serve .
-# then open http://localhost:3000
+npm start
 ```
+
+Click the `http://localhost:3000` link printed in the terminal to open the site.
 
 Or simply open `index.html` in a browser (geolocation/camera work best over `https://` or `localhost`).
 

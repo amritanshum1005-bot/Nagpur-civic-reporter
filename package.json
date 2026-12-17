@@ -1,0 +1,9 @@
+{
+  "name": "nagpur-civic-reporter",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nagpur Civic Reporter — Snap it. Map it. Get it fixed.",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
